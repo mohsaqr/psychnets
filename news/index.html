@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">psychnets</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,13 @@
       <small>Source: <a href="https://github.com/mohsaqr/psychnets/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.10" id="psychnets-0810">psychnets 0.8.10<a class="anchor" aria-label="anchor" href="#psychnets-0810"></a></h2>
+<ul><li>
+<code>mgm_fit(native = FALSE)</code> returned negative edges as positive in networks of three or more variables. The sizes of the edges and the set of edges were right. Networks estimated this way should be estimated again if the direction of an edge matters. <code>native = TRUE</code>, the default, was not affected.</li>
+<li>
+<code>mgm_fit(native = FALSE)</code> now gives an edge between two binary variables its sign, as <code>native = TRUE</code> does. It was always positive. A positive edge means that the higher values, or second factor levels, of the two variables go together. The sizes of the edges are unchanged.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.9" id="psychnets-089">psychnets 0.8.9<a class="anchor" aria-label="anchor" href="#psychnets-089"></a></h2>
 <ul><li>Article titles name the package (“… with the psychnets R package”).</li>

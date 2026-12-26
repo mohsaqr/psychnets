@@ -57,7 +57,7 @@ native = FALSE. The model is the one fitted by mgm::mgm()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">psychnets</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -264,9 +264,11 @@ weights agree with <code><a href="https://rdrr.io/pkg/mgm/man/mgm.html" class="e
 enter as 0/1 indicators, and the coefficient of a binary response is
 expressed on the two-class multinomial scale of <code><a href="https://rdrr.io/pkg/mgm/man/mgm.html" class="external-link">mgm::mgm()</a></code> (half the
 logistic coefficient). Edge magnitudes are therefore comparable with those
-of <code><a href="https://rdrr.io/pkg/mgm/man/mgm.html" class="external-link">mgm::mgm()</a></code>. A binary-binary edge keeps the sign of its logistic
-coefficient, whereas <code><a href="https://rdrr.io/pkg/mgm/man/mgm.html" class="external-link">mgm::mgm()</a></code> reports such an edge without a sign;
-compare those edges on their absolute value. Weak edges near the selection
+of <code><a href="https://rdrr.io/pkg/mgm/man/mgm.html" class="external-link">mgm::mgm()</a></code>. The edge of a binary variable is positive when
+its higher value, or second factor level, goes with higher values of the
+other variable; <code><a href="https://rdrr.io/pkg/mgm/man/mgm.html" class="external-link">mgm::mgm()</a></code> reports this sign only with
+<code>binarySign = TRUE</code>. An edge of a categorical variable with more than two
+levels has no sign and is stored as positive. Weak edges near the selection
 or threshold boundary can differ between the two engines.</p>
 <p>With \(\beta_i\) the selected coefficients of variable \(i\), \(q\)
 the number of its predictor columns (\(p - 1\) for \(p\) continuous or

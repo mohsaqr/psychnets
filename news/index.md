@@ -1,5 +1,18 @@
 # Changelog
 
+## psychnets 0.8.10
+
+- `mgm_fit(native = FALSE)` returned negative edges as positive in
+  networks of three or more variables. The sizes of the edges and the
+  set of edges were right. Networks estimated this way should be
+  estimated again if the direction of an edge matters. `native = TRUE`,
+  the default, was not affected.
+- `mgm_fit(native = FALSE)` now gives an edge between two binary
+  variables its sign, as `native = TRUE` does. It was always positive. A
+  positive edge means that the higher values, or second factor levels,
+  of the two variables go together. The sizes of the edges are
+  unchanged.
+
 ## psychnets 0.8.9
 
 - Article titles name the package (“… with the psychnets R package”).

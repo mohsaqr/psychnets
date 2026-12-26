@@ -198,7 +198,7 @@ the model is substantively correct.
 
 certificate(actor_net)
 #>   method  certificate kind certified
-#> 1 glasso 3.188688e-11  kkt      TRUE
+#> 1 glasso 3.188705e-11  kkt      TRUE
 ```
 
 The certificate is $`3.19 \times 10^{-11}`$ and is marked as certified

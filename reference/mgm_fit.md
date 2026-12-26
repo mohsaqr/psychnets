@@ -186,12 +186,14 @@ enter as 0/1 indicators, and the coefficient of a binary response is
 expressed on the two-class multinomial scale of
 [`mgm::mgm()`](https://rdrr.io/pkg/mgm/man/mgm.html) (half the logistic
 coefficient). Edge magnitudes are therefore comparable with those of
-[`mgm::mgm()`](https://rdrr.io/pkg/mgm/man/mgm.html). A binary-binary
-edge keeps the sign of its logistic coefficient, whereas
-[`mgm::mgm()`](https://rdrr.io/pkg/mgm/man/mgm.html) reports such an
-edge without a sign; compare those edges on their absolute value. Weak
-edges near the selection or threshold boundary can differ between the
-two engines.
+[`mgm::mgm()`](https://rdrr.io/pkg/mgm/man/mgm.html). The edge of a
+binary variable is positive when its higher value, or second factor
+level, goes with higher values of the other variable;
+[`mgm::mgm()`](https://rdrr.io/pkg/mgm/man/mgm.html) reports this sign
+only with `binarySign = TRUE`. An edge of a categorical variable with
+more than two levels has no sign and is stored as positive. Weak edges
+near the selection or threshold boundary can differ between the two
+engines.
 
 With \\\beta_i\\ the selected coefficients of variable \\i\\, \\q\\ the
 number of its predictor columns (\\p - 1\\ for \\p\\ continuous or

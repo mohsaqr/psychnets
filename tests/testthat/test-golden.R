@@ -52,6 +52,32 @@ test_that("mgm_fit glmnet output is unchanged", {
   expect_equal(fit$weights, golden$mgm_glmnet, tolerance = 1e-12)
 })
 
+# The golden data has positive edges only, so it cannot show a lost sign: a
+# lost sign leaves every magnitude correct.
+.signed_mixed <- function(n = 500) {
+  set.seed(1)
+  x <- stats::rnorm(n)
+  y <- -0.6 * x + stats::rnorm(n)
+  z <- 0.6 * y + stats::rnorm(n)
+  data.frame(x = x, y = y, z = z, b = (-x + stats::rnorm(n) > 0) * 1L)
+}
+
+test_that("mgm_fit glmnet path keeps the sign of negative edges", {
+  skip_if_not_installed("glmnet")
+  d <- .signed_mixed()
+  gauss <- mgm_fit(d[c("x", "y", "z")], native = FALSE)$weights
+  expect_lt(gauss["x", "y"], 0)
+  expect_gt(gauss["y", "z"], 0)
+  expect_identical(gauss, t(gauss))
+  # gaussian-binary: the sign comes from the gaussian node's regression
+  mixed <- mgm_fit(d, native = FALSE)$weights
+  expect_lt(mixed["x", "y"], 0)
+  expect_lt(mixed["x", "b"], 0)
+  expect_gt(mixed["y", "z"], 0)
+  # both engines give the same signed network
+  expect_equal(mixed, mgm_fit(d, native = TRUE)$weights, tolerance = 1e-3)
+})
+
 test_that("ising_fit glmnet output is unchanged", {
   skip_if_not_installed("glmnet")
   fit <- ising_fit(golden_data_binary(), native = FALSE)

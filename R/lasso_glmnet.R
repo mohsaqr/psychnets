@@ -325,7 +325,9 @@
       v <- beta_thr[[i]][cols]
       # A sign is only meaningful when the predictor is a single column; a
       # multi-dummy categorical has no signed direction (mgm leaves it undefined).
-      sgn <- if (length(v) == 1L && v[1] != 0) sign(v[1]) else NA_real_
+      # unname(): `v` carries its column name, and c(sgn = <named>) would store
+      # the sign as "sgn.<column>", which the lookup of "sgn" below misses.
+      sgn <- if (length(v) == 1L && v[1] != 0) unname(sign(v[1])) else NA_real_
       c(mag = mean(abs(v)), sgn = sgn)
     }
   }

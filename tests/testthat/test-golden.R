@@ -78,6 +78,27 @@ test_that("mgm_fit glmnet path keeps the sign of negative edges", {
   expect_equal(mixed, mgm_fit(d, native = TRUE)$weights, tolerance = 1e-3)
 })
 
+test_that("mgm_fit glmnet path signs an edge between two binary variables", {
+  skip_if_not_installed("glmnet")
+  set.seed(2)
+  a <- stats::rbinom(800, 1, 0.5)
+  b <- stats::rbinom(800, 1, stats::plogis(1 - 2 * a))
+  c <- stats::rbinom(800, 1, stats::plogis(-1 + 2 * b))
+  d <- data.frame(a = a, b = b, c = c)
+  W <- mgm_fit(d, native = FALSE)$weights
+  expect_lt(W["a", "b"], 0)
+  expect_gt(W["b", "c"], 0)
+  expect_equal(W, mgm_fit(d, native = TRUE)$weights, tolerance = 1e-3)
+  # the sign does not depend on the column order and turns with the coding
+  expect_equal(mgm_fit(d[3:1], native = FALSE)$weights[3:1, 3:1], W,
+               tolerance = 1e-6)
+  turned <- mgm_fit(transform(d, a = 1 - a), native = FALSE)$weights
+  expect_gt(turned["a", "b"], 0)
+  # the OR rule keeps the sign as well
+  either <- mgm_fit(d, native = FALSE, rule = "OR")$weights
+  expect_lt(either["a", "b"], 0)
+})
+
 test_that("ising_fit glmnet output is unchanged", {
   skip_if_not_installed("glmnet")
   fit <- ising_fit(golden_data_binary(), native = FALSE)

@@ -1,7 +1,7 @@
 # mgm_fit(), condition() and net_predict() on a mixed graphical model: Gaussian, binary and multi-level
-# categorical nodes, simulated, against mgm::mgm(), mgm::condition() and mgm's predict(). mgm leaves an edge
-# between two categorical nodes unsigned, so edge MAGNITUDES are compared there; the signs are
-# compared on data with a single binary node, where mgm signs every edge. With native = FALSE psychnets fits
+# categorical nodes, simulated, against mgm::mgm(), mgm::condition() and mgm's predict(). mgm signs an
+# edge of a binary node only with binarySign = TRUE and never one of a multi-level node, so edge MAGNITUDES are
+# compared, and the signs in tests of their own with binarySign = TRUE. With native = FALSE psychnets fits
 # each nodewise lasso with glmnet, as mgm does; the selection, scaling, AND rule and aggregation over a
 # categorical node's parameters are each package's own code.
 
@@ -62,6 +62,24 @@ test_that("signed edge weights equal mgm::mgm() with negative edges, Gaussian no
                    ref_edges(signed), reference = "mgm", covers = "mgm_fit()",
                    quantity = "signed edge weight, Gaussian nodes and one binary node", tolerance = 1e-6,
                    key = c("from", "to"))
+})
+
+test_that("signed edge weights equal mgm::mgm() with binarySign = TRUE on binary nodes", {
+  skip_without_reference(c("mgm", "glmnet"))
+  set.seed(2)
+  a <- stats::rbinom(800L, 1L, 0.5)
+  b <- stats::rbinom(800L, 1L, stats::plogis(1 - 2 * a))
+  c <- stats::rbinom(800L, 1L, stats::plogis(-1 + 2 * b))
+  data <- data.frame(a = a, b = b, c = c)
+  reference <- mgm::mgm(as.matrix(data), type = rep("c", 3L), level = rep(2, 3L), lambdaSel = "EBIC",
+                        lambdaGam = 0.25, ruleReg = "AND", threshold = "LW", scale = TRUE, binarySign = TRUE,
+                        pbar = FALSE, signInfo = FALSE)$pairwise
+  signed <- reference$wadj * ifelse(is.na(reference$signs), 0, reference$signs)
+  dimnames(signed) <- list(names(data), names(data))
+  expect_lt(min(signed), 0)
+  expect_reference(as.data.frame(mgm_fit(data, gamma = 0.25, native = FALSE), include_zero = TRUE),
+                   ref_edges(signed), reference = "mgm", covers = "mgm_fit()",
+                   quantity = "signed edge weight, binary nodes", tolerance = 1e-6, key = c("from", "to"))
 })
 
 test_that("native = FALSE: edge magnitudes equal mgm::mgm() with 3- and 4-level categorical nodes", {

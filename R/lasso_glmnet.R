@@ -172,8 +172,9 @@
 # a gaussian lasso and binary responses by a 2-class multinomial lasso, EBIC
 # selection with npar = #predictor columns, LW/HW thresholding, and AND/OR
 # magnitude symmetrization. The reported edge magnitude byte-matches
-# mgm$pairwise$wadj; the stored sign is recovered from a gaussian endpoint
-# where one exists (a binary-binary edge sign is undefined, stored positive).
+# mgm$pairwise$wadj. A binary node is signed towards its second level (1 of a
+# 0/1 variable), as mgm does with binarySign = TRUE; an edge that touches a
+# node with more than two levels has no sign and is stored positive.
 # `df` is the factor-typed frame REBUILT from the imputed numeric matrix `mat`
 # by mgm_fit(), so both views share rows and values whatever `na_method` did.
 #' @noRd
@@ -314,21 +315,25 @@
 
   # Signed magnitude of node `i`'s thresholded effect of predictor `j`:
   #   magnitude = mean(|coef columns for j|) (mgm side_mag),
-  #   sign      = sign of the single coef for a gaussian node, NA otherwise.
+  #   sign      = sign of the single coefficient for a gaussian or a binary node
+  #               (its second class: the two classes mirror each other), NA when
+  #               the node or the predictor has more than two levels.
+  # unname(): coefficients carry their column name, and c(sgn = <named>) would
+  # store the sign as "sgn.<column>", which the lookup of "sgn" below misses.
+  sign_of <- function(v) {
+    if (length(v) == 1L && v[1] != 0) unname(sign(v[1])) else NA_real_
+  }
   side <- function(i, j) {
     nf <- fits[[i]]; cols <- which(nf$pred_var == j)
     if (!length(cols)) return(c(mag = 0, sgn = NA_real_))
     if (nf$multinomial) {
       vals <- unlist(lapply(beta_thr[[i]], function(b) b[cols]))
-      c(mag = mean(abs(vals)), sgn = NA_real_)
+      sgn <- if (length(beta_thr[[i]]) == 2L) sign_of(beta_thr[[i]][[2L]][cols])
+             else NA_real_
+      c(mag = mean(abs(vals)), sgn = sgn)
     } else {
       v <- beta_thr[[i]][cols]
-      # A sign is only meaningful when the predictor is a single column; a
-      # multi-dummy categorical has no signed direction (mgm leaves it undefined).
-      # unname(): `v` carries its column name, and c(sgn = <named>) would store
-      # the sign as "sgn.<column>", which the lookup of "sgn" below misses.
-      sgn <- if (length(v) == 1L && v[1] != 0) unname(sign(v[1])) else NA_real_
-      c(mag = mean(abs(v)), sgn = sgn)
+      c(mag = mean(abs(v)), sgn = sign_of(v))
     }
   }
 
@@ -339,9 +344,10 @@
       mags <- c(sij["mag"], sji["mag"])
       mag <- if (rule == "AND") { if (any(mags == 0)) 0 else mean(mags) } else mean(mags)
       if (mag == 0) next
-      sgn <- c(sij["sgn"], sji["sgn"])
-      sgn <- sgn[!is.na(sgn)]
-      edge_sign <- if (length(sgn)) sign(sgn[1]) else 1
+      # The stronger of the two regressions decides if their signs differ, as
+      # the mean of the two signed coefficients does on the base path.
+      vote <- sum(mags * c(sij["sgn"], sji["sgn"]), na.rm = TRUE)
+      edge_sign <- if (vote < 0) -1 else 1
       W[i, j] <- W[j, i] <- mag * edge_sign
     }
   }

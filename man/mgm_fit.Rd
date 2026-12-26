@@ -135,9 +135,11 @@ Continuous variables are standardized before fitting, binary predictors
 enter as 0/1 indicators, and the coefficient of a binary response is
 expressed on the two-class multinomial scale of \code{mgm::mgm()} (half the
 logistic coefficient). Edge magnitudes are therefore comparable with those
-of \code{mgm::mgm()}. A binary-binary edge keeps the sign of its logistic
-coefficient, whereas \code{mgm::mgm()} reports such an edge without a sign;
-compare those edges on their absolute value. Weak edges near the selection
+of \code{mgm::mgm()}. The edge of a binary variable is positive when
+its higher value, or second factor level, goes with higher values of the
+other variable; \code{mgm::mgm()} reports this sign only with
+\code{binarySign = TRUE}. An edge of a categorical variable with more than two
+levels has no sign and is stored as positive. Weak edges near the selection
 or threshold boundary can differ between the two engines.
 
 With \eqn{\beta_i} the selected coefficients of variable \eqn{i}, \eqn{q}

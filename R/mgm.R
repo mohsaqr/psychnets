@@ -161,9 +161,11 @@
 #' enter as 0/1 indicators, and the coefficient of a binary response is
 #' expressed on the two-class multinomial scale of `mgm::mgm()` (half the
 #' logistic coefficient). Edge magnitudes are therefore comparable with those
-#' of `mgm::mgm()`. A binary-binary edge keeps the sign of its logistic
-#' coefficient, whereas `mgm::mgm()` reports such an edge without a sign;
-#' compare those edges on their absolute value. Weak edges near the selection
+#' of `mgm::mgm()`. The edge of a binary variable is positive when
+#' its higher value, or second factor level, goes with higher values of the
+#' other variable; `mgm::mgm()` reports this sign only with
+#' `binarySign = TRUE`. An edge of a categorical variable with more than two
+#' levels has no sign and is stored as positive. Weak edges near the selection
 #' or threshold boundary can differ between the two engines.
 #'
 #' With \eqn{\beta_i} the selected coefficients of variable \eqn{i}, \eqn{q}
